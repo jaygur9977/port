@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Science Portfolio - Interactive Experience</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html.has-scroll-smooth {
+            overflow: hidden;
+        }
+
+        html.has-scroll-dragging {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .has-scroll-smooth body {
+            overflow: hidden;
+        }
+
+        .has-scroll-smooth [data-scroll-container] {
+            min-height: 100vh;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.3s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.grow {
+            transform: scale(3);
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
+        }
+
+        .hero-bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.2;
+            z-index: 1;
+        }
+
+        .neural-network {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 3;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ff00);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientFlow 4s ease-in-out infinite;
+            position: relative;
+        }
+
+        .hero-subtitle {
+            font-size: 1.8rem;
+            color: #00ffff;
+            opacity: 0;
+            margin-bottom: 2rem;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00ffff;
+            animation: bounce 2s infinite;
+        }
+
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitch-1 2s infinite;
+            color: #ff00ff;
+            z-index: -1;
+        }
+
+        .glitch::after {
+            animation: glitch-2 2s infinite;
+            color: #00ffff;
+            z-index: -2;
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes glitch-1 {
+            0%, 14%, 15%, 49%, 50%, 99%, 100% { transform: translate(0); }
+            15%, 49% { transform: translate(-3px, 2px); }
+        }
+
+        @keyframes glitch-2 {
+            0%, 20%, 21%, 62%, 63%, 99%, 100% { transform: translate(0); }
+            21%, 62% { transform: translate(3px, -2px); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-10px) translateX(-50%); }
+            60% { transform: translateY(-5px) translateX(-50%); }
+        }
+
+        /* Section Styling */
+        .section {
+            min-height: 100vh;
+            padding: 100px 50px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            color: #00ffff;
+            opacity: 0;
+            transform: translateY(100px);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            transition: width 1s ease;
+        }
+
+        .section-title.active::after {
+            width: 100px;
+        }
+
+        /* About Section */
+        .about {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+        }
+
+        .about::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="%2300ffff" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .about-text {
+            font-size: 1.3rem;
+            line-height: 2;
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        .data-visual {
+            height: 450px;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Education Section */
+        .education {
+            background: #0f0f23;
+            position: relative;
+        }
+
+        .education-timeline {
+            position: relative;
+            margin-top: 3rem;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, #00ffff, #ff00ff);
+            transform: translateX(-50%);
+        }
+
+        .education-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        .education-item:nth-child(even) {
+            flex-direction: row-reverse;
+            transform: translateX(100px);
+        }
+
+        .education-content {
+            flex: 1;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 0 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .education-year {
+            background: #ff00ff;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            position: absolute;
+            top: -15px;
+            left: 20px;
+        }
+
+        /* Experience Section */
+        .experience {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 50%, #0f0f23 100%);
+        }
+
+        .experience-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .experience-card {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            opacity: 0;
+            transform: translateY(100px) rotateX(10deg);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .experience-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .experience-card:hover::before {
+            left: 100%;
+        }
+
+        .experience-card:hover {
+            transform: translateY(-10px) rotateX(0deg);
+            border-color: #00ffff;
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+        }
+
+        /* Skills Section */
+        .skills {
+            background: #0a0a0a;
+            position: relative;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .skill-card {
+            background: rgba(0, 255, 255, 0.05);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            opacity: 0;
+            transform: translateY(100px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-15px);
+            border-color: #ff00ff;
+            box-shadow: 0 25px 50px rgba(255, 0, 255, 0.3);
+        }
+
+        .skill-icon {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .skill-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            margin-top: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            width: 0%;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .skill-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Projects Section */
+        .projects {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .project-card {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 25px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            opacity: 0;
+            transform: scale(0.8) rotateY(15deg);
+            transition: all 0.4s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            transform: scale(1.05) rotateY(0deg);
+            border-color: #ff00ff;
+            box-shadow: 0 30px 60px rgba(255, 0, 255, 0.3);
+        }
+
+        .project-image {
+            height: 250px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .project-viz {
+            width: 100%;
+            height: 100%;
+        }
+
+        .project-content {
+            padding: 2rem;
+        }
+
+        .project-title {
+            font-size: 1.5rem;
+            color: #00ffff;
+            margin-bottom: 1rem;
+        }
+
+        .project-desc {
+            color: #ccc;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        /* Certificates Section */
+        .certificates {
+            background: #0f0f23;
+        }
+
+        .certificates-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .certificate-card {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            transform: rotateX(60deg);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(0, 255, 255, 0.3), transparent);
+            animation: rotate 4s linear infinite;
+        }
+
+        .certificate-card:hover {
+            transform: rotateX(0deg) scale(1.05);
+            border-color: #ff00ff;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Resume Section */
+        .resume {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            text-align: center;
+        }
+
+        .resume-letter {
+            max-width: 400px;
+            margin: 0 auto;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .letter-envelope {
+            background: linear-gradient(135deg, #00ffff, #0080ff);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 2px solid #00ffff;
+            opacity: 0;
+            transform: translateY(50px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .letter-envelope:hover::before {
+            left: 100%;
+        }
+
+        .letter-envelope:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.4);
+        }
+
+        .letter-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .letter-text {
+            font-size: 1.2rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Resume Modal */
+        .resume-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .resume-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 800px;
+            max-height: 90%;
+            overflow-y: auto;
+            border: 2px solid #00ffff;
+            position: relative;
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff00ff;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ff6666;
+            transform: rotate(90deg);
+        }
+
+        .digital-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Contact Section */
+        .contact {
+            background: #0a0a0a;
+            text-align: center;
+        }
+
+        .contact-form {
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(100px);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: #00ffff;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff00ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: white;
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Interactive Elements */
+        .floating-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .floating-icon {
+            position: absolute;
+            color: rgba(0, 255, 255, 0.6);
+            font-size: 2rem;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .about-content,
+            .experience-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .section {
+                padding: 50px 20px;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .timeline-line {
+                left: 20px;
+            }
+
+            .education-item,
+            .education-item:nth-child(even) {
+                flex-direction: row;
+                transform: translateX(-50px);
+            }
+
+            .education-content {
+                margin-left: 3rem;
+                margin-right: 0;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            transition: opacity 1s ease;
+        }
+
+        .loading-text {
+            font-size: 2rem;
+            color: #00ffff;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading">
+        <div class="loading-text">Initializing Neural Network...</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Locomotive Scroll Container -->
+    <div data-scroll-container>
+        <!-- Hero Section -->
+        <section class="hero section" data-scroll-section id="hero">
+            <video class="hero-bg-video" autoplay muted loop>
+                <source src="https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4" type="video/mp4">
+            </video>
+            <canvas class="neural-network"></canvas>
+            <div class="hero-content">
+                <h1 class="hero-title glitch" data-text="DATA SCIENTIST">DATA SCIENTIST</h1>
+                <p class="hero-subtitle">Transforming Raw Data into Intelligent Solutions</p>
+                <div class="scroll-indicator">
+                    <span>Scroll to Explore</span>
+                    <div style="margin-top: 10px; font-size: 1.5rem;">↓</div>
+                </div>
+            </div>
+            <div class="floating-icons">
+                <div class="floating-icon" style="top: 20%; left: 10%;">🧠</div>
+                <div class="floating-icon" style="top: 30%; right: 15%; animation-delay: -2s;">📊</div>
+                <div class="floating-icon" style="bottom: 20%; left: 20%; animation-delay: -4s;">🤖</div>
+                <div class="floating-icon" style="bottom: 30%; right: 10%; animation-delay: -1s;">💾</div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about section" data-scroll-section id="about">
+            <div class="container">
+                <h2 class="section-title" data-scroll data-scroll-speed="0.5">About Me</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>🎯 I'm a passionate data scientist with 5+ years of experience in machine learning, deep learning, and statistical analysis. I specialize in transforming complex datasets into actionable insights that drive strategic business decisions.</p>
+                        <br>
+                        <p>🚀 My journey began with a fascination for hidden patterns in data. Today, I leverage cutting-edge technologies like Python, TensorFlow, PyTorch, and cloud platforms to build intelligent systems that solve real-world problems.</p>
+                        <br>
+                        <p>💡 I'm constantly exploring new frontiers in AI, from natural language processing to computer vision, always pushing the boundaries of what's possible with data.</p>
+                    </div>
+                    <div class="data-visual">
+                        <canvas id="dataCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education Section -->
+        <section class="education section" data-scroll-section id="education">
+            <div class="container">
+                <h2 class="section-title">Education Journey</h2>
+                <div class="education-timeline">
+                    <div class="timeline-line"></div>
+                    <div class="education-item">
+                        <div class="education-content">
+                            <div class="education-year">2020-2024</div>
+                            <h3 style="color: #00ffff; margin-bottom: 0.5rem;">Master of Science in Data Science</h3>
+                            <p style="color: #ff00ff; margin-bottom: 1rem;">Stanford University</p>
+                            <p>Specialized in Machine Learning, Deep Learning, and Statistical Computing. Thesis on "Advanced Neural Networks for Time Series Prediction"</p>
+                        </div>
+                    </div>
+                    <div class="education-item">
+                        <div class="education-content">
+                            <div class="education-year">2016-2020</div>
+                            <h3 style="color: #00ffff; margin-bottom: 0.5rem;">Bachelor of Technology in Computer Science</h3>
+                            <p style="color: #ff00ff; margin-bottom: 1rem;">MIT</p>
+                            <p>Focus on Algorithms, Data Structures, and Artificial Intelligence. Graduated Summa Cum Laude with GPA 3.9/4.0</p>
+                        </div>
+                    </div>
+                    <div class="education-item">
+                        <div class="education-content">
+                            <div class="education-year">2024</div>
+                            <h3 style="color: #00ffff; margin-bottom: 0.5rem;">Advanced AI Certification</h3>
+                            <p style="color: #ff00ff; margin-bottom: 1rem;">Google DeepMind</p>
+                            <p>Specialized certification in Large Language Models, Computer Vision, and Reinforcement Learning</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section class="experience section" data-scroll-section id="experience">
+            <div class="container">
+                <h2 class="section-title">Professional Experience</h2>
+                <div class="experience-grid">
+                    <div class="experience-card">
+                        <h3 style="color: #00ffff; font-size: 1.4rem; margin-bottom: 0.5rem;">Senior Data Scientist</h3>
+                        <p style="color: #ff00ff; margin-bottom: 1rem;">Google AI • 2023 - Present</p>
+                        <ul style="list-style: none; line-height: 1.8;">
+                            <li>→ Led ML models serving 1B+ users daily</li>
+                            <li>→ Improved recommendation accuracy by 35%</li>
+                            <li>→ Built real-time prediction pipelines</li>
+                            <li>→ Mentored team of 8 junior data scientists</li>
+                        </ul>
+                    </div>
+                    <div class="experience-card">
+                        <h3 style="color: #00ffff; font-size: 1.4rem; margin-bottom: 0.5rem;">Machine Learning Engineer</h3>
+                        <p style="color: #ff00ff; margin-bottom: 1rem;">Tesla AI • 2021 - 2023</p>
+                        <ul style="list-style: none; line-height: 1.8;">
+                            <li>→ Developed autonomous driving algorithms</li>
+                            <li>→ Optimized neural networks for edge devices</li>
+                            <li>→ Reduced model inference time by 60%</li>
+                            <li>→ Published 12 research papers</li>
+                        </ul>
+                    </div>
+                    <div class="experience-card">
+                        <h3 style="color: #00ffff; font-size: 1.4rem; margin-bottom: 0.5rem;">Data Analyst</h3>
+                        <p style="color: #ff00ff; margin-bottom: 1rem;">Microsoft • 2020 - 2021</p>
+                        <ul style="list-style: none; line-height: 1.8;">
+                            <li>→ Analyzed user behavior patterns</li>
+                            <li>→ Built predictive models for churn</li>
+                            <li>→ Created interactive dashboards</li>
+                            <li>→ Increased revenue by $50M annually</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section class="skills section" data-scroll-section id="skills">
+            <div class="container">
+                <h2 class="section-title">Technical Arsenal</h2>
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <div class="skill-icon">🧠</div>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">Machine Learning</h3>
+                        <div class="skill-bar">
+                            <div class="skill-fill" data-skill="95"></div>
+                        </div>
+                        <p style="margin-top: 1rem; color: #ccc;">Python, Scikit-learn, TensorFlow, PyTorch, Keras, XGBoost</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">📊</div>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">Data Analysis</h3>
+                        <div class="skill-bar">
+                            <div class="skill-fill" data-skill="92"></div>
+                        </div>
+                        <p style="margin-top: 1rem; color: #ccc;">Pandas, NumPy, SQL, R, Statistical Analysis, A/B Testing</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">📈</div>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">Data Visualization</h3>
+                        <div class="skill-bar">
+                            <div class="skill-fill" data-skill="88"></div>
+                        </div>
+                        <p style="margin-top: 1rem; color: #ccc;">Matplotlib, Seaborn, Plotly, D3.js, Tableau, Power BI</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">☁️</div>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">Big Data & Cloud</h3>
+                        <div class="skill-bar">
+                            <div class="skill-fill" data-skill="85"></div>
+                        </div>
+                        <p style="margin-top: 1rem; color: #ccc;">AWS, GCP, Azure, Spark, Hadoop, Kafka, Docker, Kubernetes</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">🤖</div>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">Deep Learning</h3>
+                        <div class="skill-bar">
+                            <div class="skill-fill" data-skill="90"></div>
+                        </div>
+                        <p style="margin-top: 1rem; color: #ccc;">CNN, RNN, LSTM, GAN, Transformers, BERT, GPT</p>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">🔍</div>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">MLOps & Deployment</h3>
+                        <div class="skill-bar">
+                            <div class="skill-fill" data-skill="82"></div>
+                        </div>
+                        <p style="margin-top: 1rem; color: #ccc;">MLflow, Kubeflow, CI/CD, Model Monitoring, Flask, FastAPI</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section class="projects section" data-scroll-section id="projects">
+            <div class="container">
+                <h2 class="section-title">Featured Projects</h2>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <div class="project-image">
+                            <canvas class="project-viz" data-project="0"></canvas>
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">AI-Powered Sales Forecasting</h3>
+                            <p class="project-desc">Built an advanced LSTM-based forecasting system that predicts sales with 97% accuracy. Processes real-time data from multiple sources and provides actionable insights for inventory management.</p>
+                            <div class="project-tags">
+                                <span class="tag">Python</span>
+                                <span class="tag">TensorFlow</span>
+                                <span class="tag">LSTM</span>
+                                <span class="tag">Streamlit</span>
+                                <span class="tag">AWS</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <div class="project-image">
+                            <canvas class="project-viz" data-project="1"></canvas>
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">Medical Image Classification</h3>
+                            <p class="project-desc">Developed a CNN-based system for automated medical diagnosis achieving 99.2% accuracy in detecting pneumonia from chest X-rays. Deployed as a web application for healthcare professionals.</p>
+                            <div class="project-tags">
+                                <span class="tag">PyTorch</span>
+                                <span class="tag">CNN</span>
+                                <span class="tag">OpenCV</span>
+                                <span class="tag">Flask</span>
+                                <span class="tag">Docker</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <div class="project-image">
+                            <canvas class="project-viz" data-project="2"></canvas>
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">Real-time Sentiment Engine</h3>
+                            <p class="project-desc">Created a transformer-based sentiment analysis system processing 1M+ social media posts daily. Features real-time monitoring dashboard and automated alert system for brand management.</p>
+                            <div class="project-tags">
+                                <span class="tag">BERT</span>
+                                <span class="tag">Transformers</span>
+                                <span class="tag">Kafka</span>
+                                <span class="tag">Redis</span>
+                                <span class="tag">React</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <div class="project-image">
+                            <canvas class="project-viz" data-project="3"></canvas>
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">Autonomous Trading Bot</h3>
+                            <p class="project-desc">Built an intelligent trading system using reinforcement learning and deep Q-networks. Achieved consistent 23% annual returns while managing risk through advanced portfolio optimization.</p>
+                            <div class="project-tags">
+                                <span class="tag">RL</span>
+                                <span class="tag">DQN</span>
+                                <span class="tag">Pandas</span>
+                                <span class="tag">Alpha Vantage</span>
+                                <span class="tag">PostgreSQL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Certificates Section -->
+        <section class="certificates section" data-scroll-section id="certificates">
+            <div class="container">
+                <h2 class="section-title">Certifications & Awards</h2>
+                <div class="certificates-container">
+                    <div class="certificate-card">
+                        <h3 style="color: #00ffff;">🏆 Google Cloud Professional ML Engineer</h3>
+                        <p style="color: #ccc; margin-top: 1rem;">Advanced certification in ML model deployment and optimization</p>
+                    </div>
+                    <div class="certificate-card">
+                        <h3 style="color: #00ffff;">🎖️ AWS Certified Data Analytics</h3>
+                        <p style="color: #ccc; margin-top: 1rem;">Specialty certification in big data processing and analytics</p>
+                    </div>
+                    <div class="certificate-card">
+                        <h3 style="color: #00ffff;">🏅 TensorFlow Developer</h3>
+                        <p style="color: #ccc; margin-top: 1rem;">Official certification for deep learning and neural networks</p>
+                    </div>
+                    <div class="certificate-card">
+                        <h3 style="color: #00ffff;">⭐ Kaggle Grandmaster</h3>
+                        <p style="color: #ccc; margin-top: 1rem;">Top 0.1% globally with 15+ competition wins</p>
+                    </div>
+                    <div class="certificate-card">
+                        <h3 style="color: #00ffff;">🎯 Microsoft Azure AI Engineer</h3>
+                        <p style="color: #ccc; margin-top: 1rem;">Expert-level certification in AI solution design</p>
+                    </div>
+                    <div class="certificate-card">
+                        <h3 style="color: #00ffff;">🌟 Stanford CS229 Distinction</h3>
+                        <p style="color: #ccc; margin-top: 1rem;">Top 5% in Machine Learning course</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resume Section -->
+        <section class="resume section" data-scroll-section id="resume">
+            <div class="container">
+                <h2 class="section-title">My Digital Resume</h2>
+                <div class="resume-letter" id="resumeLetter">
+                    <div class="letter-envelope">
+                        <div class="letter-icon">📄</div>
+                        <div class="letter-text">Click to View Full Resume</div>
+                        <p style="margin-top: 1rem; opacity: 0.8;">Interactive PDF with detailed experience</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact section" data-scroll-section id="contact">
+            <div class="container">
+                <h2 class="section-title">Get In Touch</h2>
+                <div class="contact-form">
+                    <p style="font-size: 1.2rem; margin-bottom: 3rem; color: #00ffff;">Let's discuss how data can transform your business</p>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="company">Company (Optional)</label>
+                            <input type="text" id="company" name="company">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Project Details</label>
+                            <textarea id="message" name="message" rows="6" required placeholder="Tell me about your data challenges and goals..."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Send Message</button>
+                    </form>
+                    <div style="margin-top: 3rem; display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                        <a href="mailto:your.email@example.com" style="color: #00ffff; text-decoration: none; font-size: 1.1rem;">📧 your.email@example.com</a>
+                        <a href="https://linkedin.com/in/yourprofile" style="color: #00ffff; text-decoration: none; font-size: 1.1rem;">💼 LinkedIn</a>
+                        <a href="https://github.com/yourprofile" style="color: #00ffff; text-decoration: none; font-size: 1.1rem;">💻 GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Resume Modal -->
+    <div class="resume-modal" id="resumeModal">
+        <canvas class="digital-rain"></canvas>
+        <div class="resume-content">
+            <button class="close-btn" id="closeBtn">✕</button>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="color: #00ffff; margin-bottom: 0.5rem;">John Doe</h2>
+                <p style="color: #ff00ff; font-size: 1.2rem;">Senior Data Scientist & AI Engineer</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                <div>
+                    <h3 style="color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 0.5rem; margin-bottom: 1rem;">Contact</h3>
+                    <p>📧 john.doe@email.com</p>
+                    <p>📱 +1 (555) 123-4567</p>
+                    <p>🌐 www.johndoe-ai.com</p>
+                    <p>📍 San Francisco, CA</p>
+                </div>
+                <div>
+                    <h3 style="color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 0.5rem; margin-bottom: 1rem;">Core Skills</h3>
+                    <p>• Machine Learning & Deep Learning</p>
+                    <p>• Python, R, SQL, TensorFlow</p>
+                    <p>• Cloud Platforms (AWS, GCP, Azure)</p>
+                    <p>• Big Data Processing (Spark, Hadoop)</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3 style="color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 0.5rem; margin-bottom: 1rem;">Professional Summary</h3>
+                <p style="line-height: 1.8; color: #ccc;">
+                    Innovative Data Scientist with 5+ years of experience in developing and deploying machine learning solutions that drive business growth. 
+                    Proven track record of increasing revenue by $200M+ through intelligent data-driven strategies. Expert in end-to-end ML pipeline 
+                    development, from data collection and preprocessing to model deployment and monitoring.
+                </p>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3 style="color: #00ffff; border-bottom: 2px solid #00ffff; padding-bottom: 0.5rem; margin-bottom: 1rem;">Key Achievements</h3>
+                <ul style="color: #ccc; line-height: 1.8;">
+                    <li>Led development of recommendation engine serving 1B+ users with 35% improvement in accuracy</li>
+                    <li>Built autonomous trading system achieving consistent 23% annual returns</li>
+                    <li>Created medical diagnosis AI with 99.2% accuracy, deployed in 50+ hospitals</li>
+                    <li>Published 15+ research papers in top-tier AI conferences</li>
+                    <li>Kaggle Grandmaster with 20+ competition wins</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn" style="margin-right: 1rem;">Download PDF</button>
+                <button class="btn" style="background: linear-gradient(45deg, #ff00ff, #00ffff);">Schedule Interview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.js"></script>
+
+    <script>
+        // Initialize variables
+        let scroll;
+        
+        // Loading screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.loading').style.opacity = '0';
+                setTimeout(() => {
+                    document.querySelector('.loading').style.display = 'none';
+                    initializePortfolio();
+                }, 1000);
+            }, 2000);
+        });
+
+        function initializePortfolio() {
+            // Initialize Locomotive Scroll
+            scroll = new LocomotiveScroll({
+                el: document.querySelector('[data-scroll-container]'),
+                smooth: true,
+                multiplier: 0.8,
+                class: 'is-reveal',
+                lerp: 0.05
+            });
+
+            // Update ScrollTrigger on Locomotive Scroll
+            scroll.on('scroll', ScrollTrigger.update);
+
+            ScrollTrigger.scrollerProxy('[data-scroll-container]', {
+                scrollTop(value) {
+                    return arguments.length ? scroll.scrollTo(value, 0, 0) : scroll.scroll.instance.scroll.y;
+                },
+                getBoundingClientRect() {
+                    return {top: 0, left: 0, width: window.innerWidth, height: window.innerHeight};
+                },
+                pinType: document.querySelector('[data-scroll-container]').style.transform ? 'transform' : 'fixed'
+            });
+
+            // GSAP Animations
+            gsap.registerPlugin(ScrollTrigger);
+            setupAnimations();
+            setupInteractiveElements();
+            createVisualEffects();
+        }
+
+        function setupAnimations() {
+            // Hero animations
+            const tl = gsap.timeline();
+            tl.from('.hero-title', { duration: 1.5, y: 150, opacity: 0, ease: 'power4.out' })
+              .to('.hero-subtitle', { duration: 1.2, opacity: 1, y: 0, ease: 'power3.out' }, '-=0.8')
+              .from('.scroll-indicator', { duration: 1, opacity: 0, y: 30, ease: 'back.out(1.7)' }, '-=0.5');
+
+            // Section title animations with better trigger points
+            gsap.utils.toArray('.section-title').forEach(title => {
+                gsap.to(title, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1.2,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: title,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 85%',
+                        end: 'bottom 50%',
+                        toggleActions: 'play none none reverse',
+                        onEnter: () => title.classList.add('active')
+                    }
+                });
+            });
+
+            // About section animations
+            gsap.to('.about-text', {
+                opacity: 1,
+                x: 0,
+                duration: 1.5,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '.about-content',
+                    scroller: '[data-scroll-container]',
+                    start: 'top 75%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+
+            // Education timeline animations
+            gsap.utils.toArray('.education-item').forEach((item, i) => {
+                gsap.to(item, {
+                    opacity: 1,
+                    x: 0,
+                    duration: 1,
+                    delay: i * 0.3,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: item,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+            });
+
+            // Experience cards with 3D effect
+            gsap.utils.toArray('.experience-card').forEach((card, i) => {
+                gsap.to(card, {
+                    opacity: 1,
+                    y: 0,
+                    rotateX: 0,
+                    duration: 1.2,
+                    delay: i * 0.2,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 85%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+            });
+
+            // Skills animations
+            gsap.utils.toArray('.skill-card').forEach((card, i) => {
+                gsap.to(card, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    delay: i * 0.15,
+                    ease: 'back.out(1.7)',
+                    scrollTrigger: {
+                        trigger: card,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 85%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+
+                // Animate skill bars
+                const skillFill = card.querySelector('.skill-fill');
+                const skillValue = skillFill.dataset.skill;
+                
+                gsap.to(skillFill, {
+                    width: skillValue + '%',
+                    duration: 2,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 75%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+            });
+
+            // Project cards with 3D rotation
+            gsap.utils.toArray('.project-card').forEach((card, i) => {
+                gsap.to(card, {
+                    opacity: 1,
+                    scale: 1,
+                    rotateY: 0,
+                    duration: 1.2,
+                    delay: i * 0.2,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 85%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+            });
+
+            // Certificates with 3D flip
+            gsap.utils.toArray('.certificate-card').forEach((card, i) => {
+                gsap.to(card, {
+                    opacity: 1,
+                    rotateX: 0,
+                    duration: 1,
+                    delay: i * 0.1,
+                    ease: 'back.out(1.7)',
+                    scrollTrigger: {
+                        trigger: card,
+                        scroller: '[data-scroll-container]',
+                        start: 'top 85%',
+                        toggleActions: 'play none none reverse'
+                    }
+                });
+            });
+
+            // Resume letter animation
+            gsap.to('.letter-envelope', {
+                opacity: 1,
+                y: 0,
+                duration: 1.5,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '.resume-letter',
+                    scroller: '[data-scroll-container]',
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+
+            // Contact form animation
+            gsap.to('.contact-form', {
+                opacity: 1,
+                y: 0,
+                duration: 1.5,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '.contact-form',
+                    scroller: '[data-scroll-container]',
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        }
+
+        function setupInteractiveElements() {
+            // Custom cursor
+            const cursor = document.querySelector('.cursor');
+            let mouseX = 0, mouseY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                gsap.to(cursor, { x: mouseX, y: mouseY, duration: 0.1 });
+            });
+
+            // Cursor interactions
+            const interactiveElements = document.querySelectorAll('button, .project-card, .skill-card, .experience-card, .certificate-card, .letter-envelope, a');
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
+            });
+
+            // Resume modal functionality
+            const resumeLetter = document.getElementById('resumeLetter');
+            const resumeModal = document.getElementById('resumeModal');
+            const closeBtn = document.getElementById('closeBtn');
+
+            resumeLetter.addEventListener('click', openResume);
+            closeBtn.addEventListener('click', closeResume);
+            resumeModal.addEventListener('click', (e) => {
+                if (e.target === resumeModal) closeResume();
+            });
+
+            function openResume() {
+                resumeModal.style.display = 'flex';
+                createDigitalRain();
+                gsap.fromTo('.resume-content', 
+                    { scale: 0.5, opacity: 0, rotateY: 180 },
+                    { scale: 1, opacity: 1, rotateY: 0, duration: 1, ease: 'back.out(1.7)' }
+                );
+            }
+
+            function closeResume() {
+                gsap.to('.resume-content', {
+                    scale: 0.5,
+                    opacity: 0,
+                    rotateY: -180,
+                    duration: 0.8,
+                    ease: 'back.in(1.7)',
+                    onComplete: () => {
+                        resumeModal.style.display = 'none';
+                    }
+                });
+            }
+
+            // Form interactions
+            const form = document.getElementById('contactForm');
+            const inputs = form.querySelectorAll('input, textarea');
+            
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    gsap.to(input, { scale: 1.02, duration: 0.3, ease: 'power2.out' });
+                });
+                
+                input.addEventListener('blur', () => {
+                    gsap.to(input, { scale: 1, duration: 0.3, ease: 'power2.out' });
+                });
+            });
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const btn = form.querySelector('.btn');
+                gsap.to(btn, {
+                    scale: 0.95,
+                    duration: 0.1,
+                    yoyo: true,
+                    repeat: 1,
+                    onComplete: () => {
+                        btn.innerHTML = 'Message Sent! ✅';
+                        btn.style.background = 'linear-gradient(45deg, #00ff00, #008000)';
+                        setTimeout(() => {
+                            form.reset();
+                            btn.innerHTML = 'Send Message';
+                            btn.style.background = 'linear-gradient(45deg, #00ffff, #ff00ff)';
+                        }, 3000);
+                    }
+                });
+            });
+        }
+
+        function createVisualEffects() {
+            // Neural network background
+            createNeuralNetwork();
+            
+            // Data visualization in about section
+            createDataVisualization();
+            
+            // Project visualizations
+            createProjectVisualizations();
+            
+            // Floating icons animation
+            gsap.utils.toArray('.floating-icon').forEach(icon => {
+                gsap.to(icon, {
+                    y: -30,
+                    duration: 'random(2, 4)',
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'power1.inOut',
+                    delay: 'random(0, 2)'
+                });
+                
+                gsap.to(icon, {
+                    x: 'random(-20, 20)',
+                    duration: 'random(3, 5)',
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'power1.inOut',
+                    delay: 'random(0, 3)'
+                });
+            });
+        }
+
+        function createNeuralNetwork() {
+            const canvas = document.querySelector('.neural-network');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const nodes = [];
+            const connections = [];
+            const numNodes = 150;
+            
+            // Create nodes
+            for (let i = 0; i < numNodes; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    vy: (Math.random() - 0.5) * 0.8,
+                    radius: Math.random() * 3 + 1,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+            
+            function animateNetwork() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Update and draw nodes
+                nodes.forEach((node, i) => {
+                    // Update position
+                    node.x += node.vx;
+                    node.y += node.vy;
+                    node.pulse += 0.02;
+                    
+                    // Bounce off edges
+                    if (node.x <= 0 || node.x >= canvas.width) node.vx *= -1;
+                    if (node.y <= 0 || node.y >= canvas.height) node.vy *= -1;
+                    
+                    // Draw node with pulsing effect
+                    const intensity = Math.sin(node.pulse) * 0.3 + 0.7;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 255, 255, ${intensity})`;
+                    ctx.fill();
+                    
+                    // Draw connections
+                    nodes.slice(i + 1).forEach(otherNode => {
+                        const distance = Math.sqrt(
+                            Math.pow(node.x - otherNode.x, 2) + 
+                            Math.pow(node.y - otherNode.y, 2)
+                        );
+                        
+                        if (distance < 120) {
+                            const opacity = (1 - distance / 120) * 0.3;
+                            ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.beginPath();
+                            ctx.moveTo(node.x, node.y);
+                            ctx.lineTo(otherNode.x, otherNode.y);
+                            ctx.stroke();
+                        }
+                    });
+                });
+                
+                requestAnimationFrame(animateNetwork);
+            }
+            
+            animateNetwork();
+        }
+
+        function createDataVisualization() {
+            const canvas = document.getElementById('dataCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const dataPoints = [];
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // Create data points in a spiral pattern
+            for (let i = 0; i < 200; i++) {
+                const angle = i * 0.1;
+                const radius = i * 0.8;
+                dataPoints.push({
+                    x: centerX + Math.cos(angle) * radius,
+                    y: centerY + Math.sin(angle) * radius,
+                    originalX: centerX + Math.cos(angle) * radius,
+                    originalY: centerY + Math.sin(angle) * radius,
+                    size: Math.random() * 3 + 1,
+                    color: `hsl(${(i * 2) % 360}, 100%, 60%)`,
+                    speed: Math.random() * 0.02 + 0.01
+                });
+            }
+            
+            let time = 0;
+            
+            function animateData() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                time += 0.02;
+                
+                // Draw connecting lines
+                ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                dataPoints.forEach((point, i) => {
+                    if (i === 0) {
+                        ctx.moveTo(point.x, point.y);
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                });
+                ctx.stroke();
+                
+                // Update and draw points
+                dataPoints.forEach((point, i) => {
+                    // Create wave motion
+                    const wave = Math.sin(time + i * 0.1) * 20;
+                    point.x = point.originalX + wave;
+                    
+                    // Draw point with glow effect
+                    const gradient = ctx.createRadialGradient(
+                        point.x, point.y, 0,
+                        point.x, point.y, point.size * 3
+                    );
+                    gradient.addColorStop(0, point.color);
+                    gradient.addColorStop(1, 'transparent');
+                    
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, point.size, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                });
+                
+                requestAnimationFrame(animateData);
+            }
+            
+            animateData();
+        }
+
+        function createProjectVisualizations() {
+            const canvases = document.querySelectorAll('.project-viz');
+            
+            canvases.forEach((canvas, index) => {
+                const ctx = canvas.getContext('2d');
+                const width = canvas.width = canvas.offsetWidth;
+                const height = canvas.height = canvas.offsetHeight;
+                
+                switch(index) {
+                    case 0: // Sales Forecasting - Line Chart
+                        createLineChart(ctx, width, height);
+                        break;
+                    case 1: // Medical Images - Neural Network
+                        createMedicalVisualization(ctx, width, height);
+                        break;
+                    case 2: // Sentiment Analysis - Word Cloud
+                        createSentimentVisualization(ctx, width, height);
+                        break;
+                    case 3: // Trading Bot - Candlestick Chart
+                        createTradingVisualization(ctx, width, height);
+                        break;
+                }
+            });
+        }
+
+        function createLineChart(ctx, width, height) {
+            const points = [];
+            const numPoints = 50;
+            let time = 0;
+            
+            for (let i = 0; i < numPoints; i++) {
+                points.push({
+                    x: (i / (numPoints - 1)) * width,
+                    y: height/2 + Math.sin(i * 0.1) * 80 + (Math.random() - 0.5) * 40,
+                    targetY: height/2 + Math.sin(i * 0.1) * 80
+                });
+            }
+            
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.02;
+                
+                // Update points with smooth animation
+                points.forEach((point, i) => {
+                    point.targetY = height/2 + Math.sin(time + i * 0.1) * 80 + Math.sin(time * 2 + i * 0.05) * 20;
+                    point.y += (point.targetY - point.y) * 0.1;
+                });
+                
+                // Draw gradient area under the line
+                const gradient = ctx.createLinearGradient(0, 0, 0, height);
+                gradient.addColorStop(0, 'rgba(0, 255, 255, 0.3)');
+                gradient.addColorStop(1, 'rgba(0, 255, 255, 0)');
+                
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, height);
+                points.forEach(point => ctx.lineTo(point.x, point.y));
+                ctx.lineTo(points[points.length - 1].x, height);
+                ctx.closePath();
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                // Draw the main line
+                ctx.strokeStyle = '#00ffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                points.forEach((point, i) => {
+                    if (i === 0) ctx.moveTo(point.x, point.y);
+                    else ctx.lineTo(point.x, point.y);
+                });
+                ctx.stroke();
+                
+                // Draw data points
+                ctx.fillStyle = '#ff00ff';
+                points.forEach(point => {
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+
+        function createMedicalVisualization(ctx, width, height) {
+            const layers = [
+                { nodes: 8, x: width * 0.1 },
+                { nodes: 12, x: width * 0.3 },
+                { nodes: 16, x: width * 0.5 },
+                { nodes: 8, x: width * 0.7 },
+                { nodes: 3, x: width * 0.9 }
+            ];
+            
+            let pulseTime = 0;
+            
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                pulseTime += 0.05;
+                
+                layers.forEach((layer, layerIndex) => {
+                    for (let i = 0; i < layer.nodes; i++) {
+                        const y = (i / (layer.nodes - 1)) * height * 0.8 + height * 0.1;
+                        const pulse = Math.sin(pulseTime + layerIndex * 0.5 + i * 0.3) * 0.3 + 0.7;
+                        
+                        // Draw node
+                        ctx.beginPath();
+                        ctx.arc(layer.x, y, 6, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 0, 255, ${pulse})`;
+                        ctx.fill();
+                        
+                        // Draw connections to next layer
+                        if (layerIndex < layers.length - 1) {
+                            const nextLayer = layers[layerIndex + 1];
+                            for (let j = 0; j < nextLayer.nodes; j++) {
+                                const nextY = (j / (nextLayer.nodes - 1)) * height * 0.8 + height * 0.1;
+                                const opacity = Math.sin(pulseTime + i + j) * 0.2 + 0.3;
+                                
+                                ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.moveTo(layer.x, y);
+                                ctx.lineTo(nextLayer.x, nextY);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+
+        function createSentimentVisualization(ctx, width, height) {
+            const words = [
+                { text: 'POSITIVE', x: width * 0.2, y: height * 0.3, size: 24, color: '#00ff00' },
+                { text: 'NEGATIVE', x: width * 0.7, y: height * 0.7, size: 20, color: '#ff0000' },
+                { text: 'NEUTRAL', x: width * 0.5, y: height * 0.5, size: 18, color: '#ffff00' },
+                { text: 'SENTIMENT', x: width * 0.3, y: height * 0.8, size: 16, color: '#00ffff' },
+                { text: 'ANALYSIS', x: width * 0.8, y: height * 0.2, size: 14, color: '#ff00ff' }
+            ];
+            
+            let time = 0;
+            
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.02;
+                
+                // Draw sentiment particles
+                for (let i = 0; i < 50; i++) {
+                    const x = (i % 10) * (width / 10) + Math.sin(time + i) * 20;
+                    const y = Math.floor(i / 10) * (height / 5) + Math.cos(time + i) * 15;
+                    const opacity = Math.sin(time + i * 0.1) * 0.3 + 0.5;
+                    
+                    ctx.fillStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.fillRect(x, y, 2, 2);
+                }
+                
+                // Draw words with floating animation
+                words.forEach((word, i) => {
+                    const floatY = word.y + Math.sin(time + i) * 10;
+                    const opacity = Math.sin(time * 2 + i) * 0.3 + 0.7;
+                    
+                    ctx.font = `${word.size}px Courier New`;
+                    ctx.fillStyle = word.color.replace(')', `, ${opacity})`).replace('#', 'rgba(').replace(/[0-9a-f]{6}/, (match) => {
+                        const r = parseInt(match.substr(0, 2), 16);
+                        const g = parseInt(match.substr(2, 2), 16);
+                        const b = parseInt(match.substr(4, 2), 16);
+                        return `${r}, ${g}, ${b}`;
+                    });
+                    ctx.fillText(word.text, word.x, floatY);
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+
+        function createTradingVisualization(ctx, width, height) {
+            const candlesticks = [];
+            const numCandles = 20;
+            let time = 0;
+            
+            // Generate candlestick data
+            for (let i = 0; i < numCandles; i++) {
+                const basePrice = 100 + Math.sin(i * 0.3) * 20;
+                candlesticks.push({
+                    x: (i / (numCandles - 1)) * width * 0.9 + width * 0.05,
+                    open: basePrice + (Math.random() - 0.5) * 10,
+                    close: basePrice + (Math.random() - 0.5) * 10,
+                    high: basePrice + Math.random() * 15,
+                    low: basePrice - Math.random() * 15,
+                    width: (width * 0.9) / numCandles * 0.6
+                });
+            }
+            
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.02;
+                
+                // Update candlestick data with slight variations
+                candlesticks.forEach((candle, i) => {
+                    const variation = Math.sin(time + i * 0.1) * 2;
+                    candle.close += variation;
+                    candle.high += variation;
+                    candle.low += variation;
+                });
+                
+                // Draw price grid
+                ctx.strokeStyle = 'rgba(0, 255, 255, 0.1)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 5; i++) {
+                    const y = (i / 4) * height;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+                
+                // Draw candlesticks
+                candlesticks.forEach(candle => {
+                    const priceScale = height / 150; // Adjust scale as needed
+                    const yOpen = height - candle.open * priceScale;
+                    const yClose = height - candle.close * priceScale;
+                    const yHigh = height - candle.high * priceScale;
+                    const yLow = height - candle.low * priceScale;
+                    
+                    const isGreen = candle.close > candle.open;
+                    const color = isGreen ? '#00ff00' : '#ff0000';
+                    
+                    // Draw wick
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(candle.x, yHigh);
+                    ctx.lineTo(candle.x, yLow);
+                    ctx.stroke();
+                    
+                    // Draw body
+                    ctx.fillStyle = color;
+                    const bodyHeight = Math.abs(yClose - yOpen);
+                    const bodyY = Math.min(yOpen, yClose);
+                    ctx.fillRect(candle.x - candle.width/2, bodyY, candle.width, bodyHeight);
+                });
+                
+                // Draw trend line
+                ctx.strokeStyle = '#ff00ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                candlesticks.forEach((candle, i) => {
+                    const trendY = height - (100 + Math.sin(time + i * 0.1) * 30) * (height / 150);
+                    if (i === 0) ctx.moveTo(candle.x, trendY);
+                    else ctx.lineTo(candle.x, trendY);
+                });
+                ctx.stroke();
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+
+        function createDigitalRain() {
+            const canvas = document.querySelector('.digital-rain');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const chars = '01010011011010000110000101110010011001010010000001111001011011110111010101110010001000000110100101101110011100110110100101100111011010000111010001110011';
+            const charSize = 14;
+            const cols = Math.floor(canvas.width / charSize);
+            const drops = Array(cols).fill(1);
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#00ffff';
+                ctx.font = charSize + 'px Courier New';
+                
+                for (let i = 0; i < drops.length; i++) {
+                    const char = chars[Math.floor(Math.random() * chars.length)];
+                    const x = i * charSize;
+                    const y = drops[i] * charSize;
+                    
+                    ctx.fillText(char, x, y);
+                    
+                    if (y > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            const interval = setInterval(draw, 50);
+            
+            // Clean up when modal is closed
+            document.getElementById('closeBtn').addEventListener('click', () => {
+                clearInterval(interval);
+            }, { once: true });
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (scroll) {
+                scroll.update();
+                ScrollTrigger.refresh();
+            }
+        });
+
+        // Scroll to section functionality
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section && scroll) {
+                scroll.scrollTo(section);
+            }
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        scrollToSection('hero');
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        scrollToSection('about');
+                        break;
+                    case '3':
+                        e.preventDefault();
+                        scrollToSection('skills');
+                        break;
+                    case '4':
+                        e.preventDefault();
+                        scrollToSection('projects');
+                        break;
+                    case '5':
+                        e.preventDefault();
+                        scrollToSection('contact');
+                        break;
+                }
+            }
+        });
+
+        // Particle system for enhanced visual effects
+        function createParticleSystem() {
+            const particles = [];
+            const maxParticles = 100;
+            
+            function createParticle() {
+                return {
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    life: 1,
+                    decay: Math.random() * 0.02 + 0.005
+                };
+            }
+            
+            // Initialize particles
+            for (let i = 0; i < maxParticles; i++) {
+                particles.push(createParticle());
+            }
+            
+            function updateParticles() {
+                particles.forEach((particle, index) => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    particle.life -= particle.decay;
+                    
+                    // Remove dead particles and create new ones
+                    if (particle.life <= 0) {
+                        particles[index] = createParticle();
+                    }
+                });
+                
+                requestAnimationFrame(updateParticles);
+            }
+            
+            updateParticles();
+        }
+
+        // Initialize particle system
+        createParticleSystem();
+    </script>
+</body>
+</html>
